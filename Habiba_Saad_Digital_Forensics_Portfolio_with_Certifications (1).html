@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Habiba Saad — Digital Forensics Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070b12;
+      --surface: rgba(15, 23, 42, 0.78);
+      --surface-solid: #0f172a;
+      --surface-elevated: rgba(23, 35, 61, 0.92);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(56, 189, 248, 0.36);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #34d399;
+      --accent-3: #818cf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --green-soft: rgba(52, 211, 153, 0.12);
+      --shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
+      --glow: 0 0 0 1px rgba(56, 189, 248, 0.25), 0 14px 34px rgba(14, 165, 233, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; scroll-padding-top: 132px; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        radial-gradient(ellipse 80% 50% at 85% -5%, rgba(56, 189, 248, 0.14), transparent 60%),
+        radial-gradient(ellipse 65% 45% at 10% 95%, rgba(52, 211, 153, 0.09), transparent 55%),
+        radial-gradient(ellipse 55% 40% at 50% 45%, rgba(129, 140, 248, 0.05), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      min-height: 100vh;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86em;
+      color: #e2e8f0;
+      background: rgba(30, 41, 59, 0.72);
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Top Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(7, 11, 18, 0.84);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 1.02rem;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.75);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    /* Quick Jump Bar directly under header */
+    .quick-jump-wrap {
+      border-top: 1px solid rgba(148, 163, 184, 0.08);
+      background: rgba(11, 17, 29, 0.88);
+    }
+
+    .quick-jump {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .quick-jump::-webkit-scrollbar { display: none; }
+
+    .jump-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+
+    .jump-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      white-space: nowrap;
+      transition: all 0.16s ease;
+    }
+
+    .jump-pill:hover {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    .jump-pill.active {
+      color: #05111d;
+      background: linear-gradient(135deg, var(--accent), #22d3ee);
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 68px 0 46px;
+      display: grid;
+      grid-template-columns: 1.38fr 0.92fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 4.3vw, 3.15rem);
+      font-weight: 800;
+      line-height: 1.14;
+      letter-spacing: -0.03em;
+      margin-bottom: 16px;
+    }
+
+    h1 span {
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.02rem;
+      max-width: 630px;
+      margin-bottom: 24px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 19px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: 1px solid var(--border);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      cursor: pointer;
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #0284c7);
+      color: #05101b;
+      border-color: transparent;
+      box-shadow: 0 10px 24px rgba(56, 189, 248, 0.22);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover { border-color: rgba(56, 189, 248, 0.45); }
+
+    .hero-card {
+      background: linear-gradient(165deg, rgba(17, 25, 43, 0.95), rgba(12, 18, 32, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--accent-2);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+
+    .meta-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+      font-size: 0.9rem;
+    }
+
+    .meta-item:last-child { border-bottom: none; }
+    .meta-label { color: var(--muted); }
+    .meta-val { font-family: 'JetBrains Mono', monospace; font-weight: 500; color: var(--text); text-align: right; }
+
+    /* Sections */
+    section { padding: 48px 0; }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .section-title {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Activity Stack */
+    .activities-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .activity-card {
+      background: linear-gradient(180deg, rgba(16, 24, 42, 0.88), rgba(12, 18, 31, 0.92));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.26);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .activity-card:hover {
+      border-color: rgba(56, 189, 248, 0.35);
+      box-shadow: var(--shadow);
+    }
+
+    .activity-card.highlighted {
+      border-color: var(--accent);
+      box-shadow: var(--glow);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      padding: 5px 11px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      border: 1px solid rgba(56, 189, 248, 0.22);
+    }
+
+    .tag.extra {
+      background: var(--green-soft);
+      color: var(--accent-2);
+      border-color: rgba(52, 211, 153, 0.24);
+    }
+
+    .weight {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      background: rgba(30, 41, 59, 0.65);
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .activity-card h3 {
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 14px;
+      line-height: 1.35;
+    }
+
+    .walkthrough {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .io-block {
+      background: rgba(10, 16, 28, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .io-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+      color: var(--accent);
+    }
+
+    .io-block.out-block .io-title {
+      color: var(--accent-2);
+    }
+
+    .io-block ul {
+      margin-left: 18px;
+      color: #cbd5e1;
+      font-size: 0.93rem;
+    }
+
+    .io-block li {
+      margin-bottom: 6px;
+    }
+
+    .io-block li:last-child {
+      margin-bottom: 0;
+    }
+
+    .deliverables-bar {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tool-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 4px 10px;
+      border-radius: 6px;
+    }
+
+    .links-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .doc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      transition: all 0.16s ease;
+    }
+
+    .doc-link:hover {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    /* Archive & Declaration */
+    .archive-box {
+      background: linear-gradient(135deg, rgba(16, 26, 46, 0.92), rgba(14, 33, 44, 0.88));
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 18px;
+      padding: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .declaration {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 14px;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 0.94rem;
+    }
+
+    .declaration strong { color: var(--text); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 26px 0;
+      margin-top: 32px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; padding-top: 44px; }
+      .walkthrough { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .activity-card { padding: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span class="brand-dot"></span>
+        <span>Habiba Saad · Cyber DF Portfolio</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#work">All Work</a>
+        <a href="#certifications">Certificates</a>
+        <a href="#archive">Drive Folder</a>
+        <a href="#declaration">Integrity</a>
+      </nav>
+    </div>
+
+    <div class="quick-jump-wrap" aria-label="Quick Jump to Activities">
+      <div class="container quick-jump">
+        <span class="jump-label">Jump to:</span>
+        <a href="#act-1" class="jump-pill" data-target="act-1">Activity 1</a>
+        <a href="#act-2" class="jump-pill" data-target="act-2">Activity 2</a>
+        <a href="#act-3" class="jump-pill" data-target="act-3">Activity 3</a>
+        <a href="#act-4" class="jump-pill" data-target="act-4">Activity 4</a>
+        <a href="#act-5" class="jump-pill" data-target="act-5">Activity 5</a>
+        <a href="#act-6" class="jump-pill" data-target="act-6">Activity 6</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="badge">CYBERSECURITY DEPARTMENT · DIGITAL FORENSICS</div>
+        <h1>Habiba Saad — <span>Digital Forensics</span> &amp; DFIR Work</h1>
+        <p>
+          Detailed walkthroughs, lab procedures, forensic analyses, and direct deliverable links covering
+          NICE workforce competency mapping, FAT16 disk &amp; file system forensics with The Sleuth Kit,
+          incident investigation, NIST SP 800-88 media sanitization, Linux monitoring automation, and
+          network/shellcode packet analysis.
+        </p>
+        <div class="cta-row">
+          <a href="#act-1" class="btn btn-primary">Start with Activity 1</a>
+          <a href="https://drive.google.com/drive/folders/1TiDZnfJ0CTaV7MQXqi7aM3k6ziYTTSFb" target="_blank" rel="noopener" class="btn btn-secondary">
+            Open Google Drive Folder ↗
+          </a>
+        </div>
+      </div>
+
+      <aside class="hero-card">
+        <div class="hero-card-title">Submission Metadata</div>
+        <div class="meta-item"><span class="meta-label">Student</span><span class="meta-val">Habiba Saad</span></div>
+        <div class="meta-item"><span class="meta-label">Student ID</span><span class="meta-val">235030</span></div>
+        <div class="meta-item"><span class="meta-label">Department</span><span class="meta-val">Cybersecurity</span></div>
+        <div class="meta-item"><span class="meta-label">Instructor</span><span class="meta-val">Dr. Ali Allam</span></div>
+        <div class="meta-item"><span class="meta-label">Submission</span><span class="meta-val">Dec 7, 2026</span></div>
+      </aside>
+    </section>
+
+    <section id="work">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Activities &amp; Practical Labs</h2>
+          <p class="section-sub">Each item details what was done (actions &amp; methodology) and what came out (verified outputs &amp; findings), followed by direct file links.</p>
+        </div>
+        <div class="filters">
+          <button class="filter-btn active" data-filter="all">All (6)</button>
+          <button class="filter-btn" data-filter="core">Core Handbook (4)</button>
+          <button class="filter-btn" data-filter="extra">Supplementary Labs (2)</button>
+        </div>
+      </div>
+
+      <div class="activities-stack">
+        <!-- Activity 1 -->
+        <article id="act-1" class="activity-card" data-category="core">
+          <div class="card-top">
+            <span class="tag">ACTIVITY 1 · CORE HANDBOOK</span>
+            <span class="weight">Weight: 20%</span>
+          </div>
+          <h3>Digital Forensics Workforce Analysis – NICE Framework</h3>
+          <div class="walkthrough">
+            <div class="io-block">
+              <div class="io-title">What Was Done</div>
+              <ul>
+                <li>Reviewed <strong>NIST SP 800-181 Rev. 1</strong> and <strong>NICE Framework Components v2.2.0</strong> (5 categories, 42 work roles, 11 competency areas, 2,221 KST/TKS statements), including the <code>IN-WRL-001</code> revision.</li>
+                <li>Evaluated core digital forensics roles (<code>IN-WRL-002</code>, <code>PD-WRL-002</code>, <code>IN-WRL-001</code>) and contrasted them against adjacent incident response (<code>PD-WRL-003</code>).</li>
+                <li>Extracted 39 KST/TKS statements (10 Knowledge, 12 Skills, 17 Tasks), mapped lifecycle responsibilities, and modeled a 7-domain readiness gap analysis (1–5 scale).</li>
+              </ul>
+            </div>
+            <div class="io-block out-block">
+              <div class="io-title">What Came Out</div>
+              <ul>
+                <li>Synchronized report (<code>.docx</code>), competency &amp; lifecycle workbook (<code>.xlsx</code>), and presentation deck (<code>.pdf</code>).</li>
+                <li>Clear boundary definitions separating bit-stream/forensic examination from live incident triage and containment.</li>
+                <li>Structured readiness gap assessment highlighting entry-level skill gaps and targeted training priorities.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="deliverables-bar">
+            <div class="tools">
+              <span class="tool-pill">NIST SP 800-181r1</span>
+              <span class="tool-pill">NICE v2.2.0</span>
+              <span class="tool-pill">KST Matrix</span>
+            </div>
+            <div class="links-group">
+              <a class="doc-link" href="https://drive.google.com/file/d/1fymZ__psfy4EUHzcbKHUVqA7qB51VCnK/view?usp=drivesdk" target="_blank" rel="noopener">Full Report (.docx) ↗</a>
+              <a class="doc-link" href="https://drive.google.com/file/d/1iR83dtH4P0tCPTzfL7ikfsgHzytlHLZI/view?usp=drivesdk" target="_blank" rel="noopener">KST Matrix (.xlsx) ↗</a>
+              <a class="doc-link" href="https://drive.google.com/file/d/1ncoZ2jNh_5oCnvsNAdFILp0ScNdKizbs/view?usp=drivesdk" target="_blank" rel="noopener">Presentation (.pdf) ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Activity 2 -->
+        <article id="act-2" class="activity-card" data-category="core">
+          <div class="card-top">
+            <span class="tag">ACTIVITY 2 · CORE HANDBOOK</span>
+            <span class="weight">Weight: 25%</span>
+          </div>
+          <h3>FAT16 Disk &amp; File System Forensics Lab</h3>
+          <div class="walkthrough">
+            <div class="io-block">
+              <div class="io-title">What Was Done</div>
+              <ul>
+                <li>Built an <strong>Ubuntu 23.04</strong> VM lab with <strong>The Sleuth Kit (v4.11.1)</strong> and <code>dosfstools</code> (v4.2), creating a 64 MiB FAT16 image (<code>test_disk.img</code>) seeded with <code>evidence_note.txt</code> (29 B) and <code>test_record.txt</code> (41 B).</li>
+                <li>Locked the master image read-only (<code>chmod 444</code>), computed baseline <strong>SHA-256</strong> hashes, and ran all examination and deletion tests on working clones.</li>
+                <li>Executed <code>fsstat</code>, <code>fls</code>, <code>istat</code>, and <code>icat -r</code> to inspect volume layout, unallocated entries, metadata, and deleted file recovery.</li>
+              </ul>
+            </div>
+            <div class="io-block out-block">
+              <div class="io-title">What Came Out</div>
+              <ul>
+                <li>Documented FAT16 layout (131,072 sectors; 2,048 B clusters) and located unallocated entry <code>r/r * 8: test_record.txt</code> at Sector 300.</li>
+                <li>Carved and recovered the deleted target file with a 100% matching <strong>SHA-256</strong> checksum while keeping master evidence untouched.</li>
+                <li>Complete reproducible lab manual with command logs, SHA-256 audits, and terminal screenshots.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="deliverables-bar">
+            <div class="tools">
+              <span class="tool-pill">The Sleuth Kit</span>
+              <span class="tool-pill">FAT16</span>
+              <span class="tool-pill">SHA-256</span>
+              <span class="tool-pill">ISO/IEC 27037</span>
+            </div>
+            <div class="links-group">
+              <a class="doc-link" href="https://drive.google.com/file/d/1SP4tecz0vtChbo-dFzQQzp2Ubz0Bcx75/view?usp=drivesdk" target="_blank" rel="noopener">Lab Manual (.docx) ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Activity 3 -->
+        <article id="act-3" class="activity-card" data-category="core">
+          <div class="card-top">
+            <span class="tag">ACTIVITY 3 · CORE HANDBOOK</span>
+            <span class="weight">Weight: 30%</span>
+          </div>
+          <h3>26th of July Corridor Advertising Incident Investigation</h3>
+          <div class="walkthrough">
+            <div class="io-block">
+              <div class="io-title">What Was Done</div>
+              <ul>
+                <li>Evaluated public official and media sources (<code>S01–S05</code>) for the 29 October 2026 Giza billboard incident, separating verified public statements from unverified claims.</li>
+                <li>Identified 7 potential evidence categories (<code>E01–E07</code>), drafted acquisition and chain-of-custody templates aligned with <strong>ISO/IEC 27037</strong>, <strong>ISO/IEC 27042</strong>, and <strong>NIST SP 800-86</strong>.</li>
+                <li>Built a preliminary timeline (<code>T01–T06</code>) and analyzed 4 technical hypotheses across supporting/contradictory indicators and investigative limitations.</li>
+              </ul>
+            </div>
+            <div class="io-block out-block">
+              <div class="io-title">What Came Out</div>
+              <ul>
+                <li>15-section forensic incident report ranking central advertising platform compromise as most consistent with public reporting without overclaiming unverified facts.</li>
+                <li>Ready-to-use evidence inventory, acquisition plan, and chain-of-custody templates.</li>
+                <li>Explicit documentation of evidence gaps, limitations, and priority DFIR &amp; security controls.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="deliverables-bar">
+            <div class="tools">
+              <span class="tool-pill">ISO/IEC 27037 &amp; 27042</span>
+              <span class="tool-pill">NIST SP 800-86</span>
+              <span class="tool-pill">Hypothesis Analysis</span>
+            </div>
+            <div class="links-group">
+              <a class="doc-link" href="https://drive.google.com/file/d/1JxbSc-hoHl3cgqKkjlhHScNQ0AYtOo3T/view?usp=drivesdk" target="_blank" rel="noopener">Investigation Report (.docx) ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Activity 4 -->
+        <article id="act-4" class="activity-card" data-category="core">
+          <div class="card-top">
+            <span class="tag">ACTIVITY 4 · CORE HANDBOOK</span>
+            <span class="weight">Weight: 25%</span>
+          </div>
+          <h3>Storage Media Sanitization – NIST SP 800-88 Rev. 2</h3>
+          <div class="walkthrough">
+            <div class="io-block">
+              <div class="io-title">What Was Done</div>
+              <ul>
+                <li>Compared <strong>Clear</strong>, <strong>Purge</strong>, and <strong>Destroy</strong> under <strong>NIST SP 800-88 Rev. 2</strong> across HDD, SSD, and USB flash media, and isolated <code>/dev/sdb</code> (20 GiB VMDK) from OS disk <code>/dev/sda</code> on <strong>Ubuntu 23.04</strong>.</li>
+                <li>Executed a full zero-overwrite via <code>dd</code> (<code>21,474,836,480</code> bytes / 5,120 records) on the target virtual disk.</li>
+                <li>Ran full-range verification using <code>cmp -n 21474836480 /dev/sdb /dev/zero</code> and final block-device checks via <code>lsblk</code>.</li>
+              </ul>
+            </div>
+            <div class="io-block out-block">
+              <div class="io-title">What Came Out</div>
+              <ul>
+                <li>Verified zero differences across the addressable 20 GiB virtual disk and issued sanitization record <code>DF-A4-001</code>.</li>
+                <li>Explicitly classified the run as a simulated <code>Clear</code> exercise (not <code>Purge</code> or physical NAND proof) and disclosed the prior failed USB attempt.</li>
+                <li>Complete report with verification matrix, scope boundaries, recommendations, and command logs.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="deliverables-bar">
+            <div class="tools">
+              <span class="tool-pill">NIST SP 800-88r2</span>
+              <span class="tool-pill">dd &amp; cmp</span>
+              <span class="tool-pill">Ubuntu 23.04</span>
+            </div>
+            <div class="links-group">
+              <a class="doc-link" href="https://drive.google.com/file/d/1F9QsUou77-AIQ2F-dw8nabNNNLjaBtp3/view?usp=drivesdk" target="_blank" rel="noopener">Sanitization Report (.docx) ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Activity 5 -->
+        <article id="act-5" class="activity-card" data-category="extra">
+          <div class="card-top">
+            <span class="tag extra">ACTIVITY 5 · SUPPLEMENTARY LAB</span>
+            <span class="weight">Linux Automation</span>
+          </div>
+          <h3>Linux System Health Monitoring &amp; Cron Automation</h3>
+          <div class="walkthrough">
+            <div class="io-block">
+              <div class="io-title">What Was Done</div>
+              <ul>
+                <li>Wrote a Bash monitoring script (<code>health_check.sh</code>) on <strong>Ubuntu 23.04</strong> to collect timestamped CPU, memory, and disk utilization metrics.</li>
+                <li>Configured executable permissions, tested manual execution, and scheduled automated recurring runs via <code>crontab</code>.</li>
+              </ul>
+            </div>
+            <div class="io-block out-block">
+              <div class="io-title">What Came Out</div>
+              <ul>
+                <li>Automated recurring execution logging system resource snapshots into <code>health_check.log</code>.</li>
+                <li>Repeatable host telemetry workflow supporting routine health checks and forensic baseline tracking.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="deliverables-bar">
+            <div class="tools">
+              <span class="tool-pill">Bash</span>
+              <span class="tool-pill">cron</span>
+              <span class="tool-pill">Ubuntu 23.04</span>
+            </div>
+            <div class="links-group">
+              <a class="doc-link" href="https://drive.google.com/file/d/17_DtZ9ImJ5-dkUV72y7DQ7Bm7UcmcatS/view?usp=drivesdk" target="_blank" rel="noopener">View Lab Report (.pdf) ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Activity 6 -->
+        <article id="act-6" class="activity-card" data-category="extra">
+          <div class="card-top">
+            <span class="tag extra">ACTIVITY 6 · SUPPLEMENTARY LAB</span>
+            <span class="weight">Network &amp; Malware</span>
+          </div>
+          <h3>Network Forensics &amp; Shellcode Analysis (HoneyBOT.pcap)</h3>
+          <div class="walkthrough">
+            <div class="io-block">
+              <div class="io-title">What Was Done</div>
+              <ul>
+                <li>Analyzed <code>HoneyBOT.pcap</code> in <strong>Wireshark</strong>, inspecting TCP streams and SMB/DCE-RPC exploitation traffic linked to <strong>CVE-2003-0533</strong>.</li>
+                <li>Traced FTP retrieval of <code>ssms.exe</code>, emulated extracted shellcode in <code>scdbg</code>, and checked indicators of compromise (IOCs) on <strong>VirusTotal</strong>.</li>
+              </ul>
+            </div>
+            <div class="io-block out-block">
+              <div class="io-title">What Came Out</div>
+              <ul>
+                <li>Reconstructed the intrusion-to-payload delivery sequence along with shellcode behavior and IOC verification findings.</li>
+                <li>Organized portfolio cover and master index (<code>00_Portfolio_Cover_and_Master_Index.docx</code>) tying all six deliverables together.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="deliverables-bar">
+            <div class="tools">
+              <span class="tool-pill">Wireshark</span>
+              <span class="tool-pill">CVE-2003-0533</span>
+              <span class="tool-pill">scdbg</span>
+              <span class="tool-pill">VirusTotal</span>
+            </div>
+            <div class="links-group">
+              <a class="doc-link" href="https://drive.google.com/file/d/10w2AU_mRt1ke_CpNiHm7rb35YT0WrIju/view?usp=drivesdk" target="_blank" rel="noopener">Cover &amp; Index (.docx) ↗</a>
+              <a class="doc-link" href="https://drive.google.com/drive/folders/1TiDZnfJ0CTaV7MQXqi7aM3k6ziYTTSFb" target="_blank" rel="noopener">Drive Folder ↗</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+
+    <section id="certifications">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Certifications &amp; Training</h2>
+          <p class="section-sub">Cybersecurity training and credentials listed in my CV.</p>
+        </div>
+      </div>
+
+      <div class="activities-stack">
+        <article class="activity-card">
+          <div class="card-top">
+            <span class="tag">CERTIFICATE · 2026</span>
+            <span class="weight">60 Technical Hours · 12 Freelance Hours</span>
+          </div>
+          <h3>Cybersecurity Academy – Undergraduate Level</h3>
+          <p class="section-sub">National Telecommunication Institute (NTI)</p>
+          <div class="deliverables-bar">
+            <div class="tools">
+              <span class="tool-pill">Cybersecurity</span>
+              <span class="tool-pill">Practical Labs</span>
+              <span class="tool-pill">Security Investigations</span>
+            </div>
+            <div class="links-group">
+              <a class="doc-link" href="https://drive.google.com/file/d/1PqHn4sUWkSEe-n6mC4RCl2N-EjtVtWLC/view" target="_blank" rel="noopener">View Certificate ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="activity-card">
+          <div class="card-top">
+            <span class="tag">CREDENTIAL · DECEMBER 2025</span>
+            <span class="weight">Cisco Networking Academy</span>
+          </div>
+          <h3>Networking Basics</h3>
+          <p class="section-sub">Cisco Networking Academy</p>
+          <div class="deliverables-bar">
+            <div class="tools">
+              <span class="tool-pill">Networking Fundamentals</span>
+              <span class="tool-pill">Cisco</span>
+            </div>
+            <div class="links-group">
+              <a class="doc-link" href="https://www.credly.com/earner/earned/share/9114ab93-e1e7-4f6a-99c7-0a32ec9c0f82" target="_blank" rel="noopener">View Credential ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="activity-card">
+          <div class="card-top">
+            <span class="tag">ADDITIONAL TRAINING</span>
+            <span class="weight">Listed in CV</span>
+          </div>
+          <h3>Additional Cybersecurity Training</h3>
+          <div class="tools">
+            <span class="tool-pill">CyberOps — Cisco</span>
+            <span class="tool-pill">CompTIA Security+ Preparation — NetRiders</span>
+            <span class="tool-pill">SANS SEC450 – Blue Team Fundamentals</span>
+            <span class="tool-pill">Fortinet</span>
+          </div>
+          <p class="section-sub" style="margin-top:14px;">These are presented as additional training topics/providers, not as separately verified certificates.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="archive">
+      <div class="archive-box">
+        <div>
+          <h2 class="section-title">Complete Google Drive Submission Folder</h2>
+          <p class="section-sub">All reports, matrices, slides, lab files, and cover documentation under DF_Portfolio_Habiba_Saad_235030.</p>
+        </div>
+        <a href="https://drive.google.com/drive/folders/1TiDZnfJ0CTaV7MQXqi7aM3k6ziYTTSFb" target="_blank" rel="noopener" class="btn btn-primary">
+          Open Drive Folder ↗
+        </a>
+      </div>
+    </section>
+
+    <section id="declaration">
+      <div class="declaration">
+        <strong>Academic Integrity &amp; Ethical Investigation Declaration:</strong>
+        This portfolio represents my own academic, analytical, and laboratory work in Digital Forensics
+        (Student: Habiba Saad, ID: 235030, Department: Cybersecurity, Instructor: Dr. Ali Allam,
+        Submission Date: December 7, 2026). All standards, frameworks, official statements, datasets, and
+        tools used are acknowledged, and no unauthorized access to any external system or account was attempted.
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container" style="display:flex; justify-content:space-between; width:100%; flex-wrap:wrap; gap:12px;">
+      <span>Habiba Saad · ID 235030 · Cybersecurity Department</span>
+      <span>Digital Forensics Portfolio · Dec 7, 2026</span>
+    </div>
+  </footer>
+
+  <script>
+    const filterButtons = document.querySelectorAll('.filter-btn');
+    const activityCards = document.querySelectorAll('.activity-card');
+    const jumpPills = document.querySelectorAll('.jump-pill');
+
+    filterButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const filter = btn.dataset.filter;
+        activityCards.forEach(card => {
+          card.style.display = (filter === 'all' || card.dataset.category === filter) ? 'block' : 'none';
+        });
+      });
+    });
+
+    function highlightActivity(id) {
+      activityCards.forEach(c => c.classList.remove('highlighted'));
+      jumpPills.forEach(p => p.classList.remove('active'));
+
+      const targetCard = document.getElementById(id);
+      if (targetCard) {
+        if (targetCard.style.display === 'none') {
+          const allBtn = document.querySelector('.filter-btn[data-filter="all"]');
+          if (allBtn) allBtn.click();
+        }
+        targetCard.classList.add('highlighted');
+      }
+      const activePill = document.querySelector(`.jump-pill[data-target="${id}"]`);
+      if (activePill) activePill.classList.add('active');
+    }
+
+    jumpPills.forEach(pill => {
+      pill.addEventListener('click', (e) => {
+        const targetId = pill.dataset.target;
+        const targetEl = document.getElementById(targetId);
+        if (targetEl) {
+          e.preventDefault();
+          if (targetEl.style.display === 'none') {
+            const allBtn = document.querySelector('.filter-btn[data-filter="all"]');
+            if (allBtn) allBtn.click();
+          }
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          highlightActivity(targetId);
+        }
+      });
+    });
+
+    if (window.location.hash && window.location.hash.startsWith('#act-')) {
+      highlightActivity(window.location.hash.slice(1));
+    }
+  </script>
+</body>
+</html>
